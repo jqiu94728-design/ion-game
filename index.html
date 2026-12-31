@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快打化學顏色</title>
+<style>
+:root{--bg:#34104a;--deep:#260a38;--ink:#fbf5ff;--dim:#d3bce2;--pane:#f3eaf8;--dark:#2b0d3d;--hot:#ff8a1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:18px 16px 40px}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:900}
+h2{font-size:22px;line-height:1.2;margin:34px 0 4px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:10px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+sup,sub{font-size:.62em;line-height:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+</head><body><main>
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:6px 16px}
+header p{margin:0;color:var(--dim);font-size:15px}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.set div{display:flex;background:var(--deep);border-radius:12px;padding:4px;flex:1 1 auto}
+.set button{flex:1;background:none;padding:0 12px;font-size:15px;white-space:nowrap}
+.set button[aria-pressed=true]{background:var(--ink);color:var(--dark);font-weight:700}
+</style>
+<style>
+#home{padding-top:8px}#home>p{color:var(--dim);margin:6px 0 20px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.menu a{display:block;background:var(--pane);color:var(--dark);border-radius:20px;overflow:hidden;text-decoration:none;font-weight:700}
+.menu a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.menu .sw{display:flex;height:96px}.menu .sw i{flex:1}
+.menu .tx{display:block;padding:14px 18px 16px}.menu .tx b{display:block;font-size:26px;line-height:1.25;font-weight:900}
+.menu .tx span{font-weight:400;color:#5b3a6e;font-size:15px}
+#back{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);margin:-8px 0 0;text-underline-offset:4px}
+</style>
+<section id="home"><h1>快打化學顏色</h1><p>選一個題庫開始</p><nav class="menu" id="menu"></nav></section>
+<div id="play" hidden><a id="back" href="#menu">回選單</a>
+<header><h1 id="ttl"></h1><p id="best"></p></header>
+<div class="set">
+<div id="mode" role="group" aria-label="題型"><button id="m0" data-v="mix">混合</button><button id="m1" data-v="ion">看化學式</button><button id="m2" data-v="col">看顏色</button></div>
+<div id="time" role="group" aria-label="時間"><button id="t0" data-v="60">限時 60 秒</button><button id="t1" data-v="0">慢慢練</button></div>
+</div>
+<style>
+.who{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.who label{white-space:nowrap;font-weight:700}
+input{font:inherit;font-size:16px;min-height:44px;width:100%;border:2px solid #6d4586;border-radius:10px;background:var(--deep);color:var(--ink);padding:0 12px}
+input:focus-visible{outline:3px solid var(--hot);outline-offset:1px}input::placeholder{color:#b797c9}
+</style>
+<div class="who"><label for="name">名字</label><input id="name" maxlength="12" autocomplete="off" placeholder="填暱稱才會上榜"></div>
+<style>
+#stage{background:var(--pane);color:var(--dark);border-radius:20px;overflow:hidden}
+.hud{display:flex;justify-content:space-between;padding:12px 18px 8px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:#dac7e4}.bar i{display:block;height:100%;width:100%;background:var(--hot)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding:10px 18px 0;min-height:232px}
+.scene svg{width:100%;height:222px;display:block}
+#liq{transition:fill .2s}
+#q{font-size:clamp(34px,10vw,64px);font-weight:900;line-height:1.15;margin:0}
+#ask{margin:0;font-size:16px}#say{margin:8px 0 0;font-weight:700;min-height:3.1em}
+#say.no{color:#a3123a}#say.yes{color:#0c6237}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px 18px;background:#e2d1ec;min-height:166px}
+#opts button{background:#fff;color:var(--dark);min-height:62px;font-size:21px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;border:3px solid transparent}
+#opts button.yes{border-color:#0c8a49;background:#dcf6e6}#opts button.no{border-color:#c2184b;background:#fbdfe7}
+#opts i{width:24px;height:24px;border-radius:50%;border:1px solid #0004;flex:none}
+#opts .go{grid-column:1/-1;background:var(--hot);color:#2b0d3d;font-size:24px;font-weight:900}
+</style>
+<section id="stage" aria-label="遊戲">
+<div class="hud"><span id="score">0 分</span><span id="combo"></span><span id="clock"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="scene">
+<svg viewBox="0 0 200 222" aria-hidden="true">
+<defs><clipPath id="c"><path d="M80 24V84L28 184Q18 206 42 206H158Q182 206 172 184L120 84V24Z"/></clipPath></defs>
+<ellipse cx="104" cy="209" rx="84" ry="8" fill="#cdb6da"/>
+<g clip-path="url(#c)"><rect width="200" height="222" fill="#fff"/><rect id="liq" y="122" width="200" height="100" fill="#42a5e8"/><ellipse cx="100" cy="122" rx="60" ry="7" fill="#fff" opacity=".38"/><path id="sol" d="M0 222V172Q18 160 38 166T72 160T104 164T138 158T170 167T200 164V222Z" stroke="#5b3a6e" stroke-width="2" visibility="hidden"/><path d="M120 84L172 184Q182 206 158 206H138Q156 200 146 180L108 100V24H120Z" fill="#2b0d3d" opacity=".13"/><path d="M76 116L48 172" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/></g>
+<path d="M80 24V84L28 184Q18 206 42 206H158Q182 206 172 184L120 84V24" fill="none" stroke="#5b3a6e" stroke-width="4"/><rect x="72" y="14" width="56" height="12" rx="6" fill="#fff" stroke="#5b3a6e" stroke-width="4"/>
+<text id="mark" x="100" y="180" text-anchor="middle" font-size="46" font-weight="900" fill="#5b3a6e"></text>
+</svg>
+<div><p id="ask"></p><p id="q"></p><p id="say" aria-live="polite"></p></div>
+</div>
+<div id="opts"></div>
+</section>
+<style>
+#miss ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#miss li{background:var(--deep);border-radius:10px;padding:8px 14px;font-weight:700}
+#miss li span{color:var(--dim);font-weight:400;margin-left:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.grid div{border-radius:14px;padding:12px 14px 10px;min-height:92px}
+.grid b{display:block;font-size:25px;line-height:1.3;font-weight:900}
+.note{color:var(--dim);max-width:62ch;margin:14px 0 0;font-size:15px}
+#board ol{list-style:none;margin:12px 0 0;padding:0;background:var(--pane);color:var(--dark);border-radius:16px;overflow:hidden}
+#board li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:11px 16px;font-variant-numeric:tabular-nums}
+#board li+li{border-top:1px solid #d9c5e4}#board li.me{background:#ffd9b3}
+#board li b{font-size:20px}#board li strong{overflow-wrap:anywhere}#board li span{font-size:14px;color:#5b3a6e}
+#board li.none{display:block;padding:20px 16px}
+</style>
+<section id="board"><h2 id="bt">排行榜</h2><p class="note" id="bs" aria-live="polite" style="margin-top:4px"></p><ol id="bl"></ol>
+</section>
+<section id="miss" hidden><h2>這次答錯的</h2><ul id="ml"></ul></section>
+<section id="ref"><h2>顏色對照表</h2><div class="grid" id="grid"></div>
+<p class="note" id="nt"></p></section>
+</div></main>
+<script>{
+const $=i=>document.getElementById(i);
+/* 新增題庫:在 SETS 加一組 {title, noun, solid, note, cols:{顏色:[色碼, 深色底?]}, data:[[化學式, 顏色, 自訂色碼?]]} */
+const F=t=>t.replace(/\^([0-9]*[+-])/g,(_,x)=>"<sup>"+x.replace("-","−")+"</sup>").replace(/([A-Za-z)])([0-9]+)/g,"$1<sub>$2</sub>");
+const SETS={
+ion:{title:"離子顏色",noun:"離子",solid:0,note:F("顏色依講義表格。Fe(CN)6^3- 講義寫紅色,是指濃溶液或固體(赤血鹽);稀溶液看起來偏黃。"),
+ cols:{藍綠:["#1f8f8c",1],黃:["#f7d51d"],橙:["#f5791f"],血紅:["#8c0d18",1],紅:["#d3291f",1],綠:["#2fa84f"],天藍:["#42a5e8"],淡紅:["#f6b3c0"],紫:["#7d1a94",1]},
+ data:[["Cr^3+","藍綠"],["CrO4^2-","黃"],["Cr2O7^2-","橙"],["Fe^3+","黃","#e9b92f"],["FeSCN^2+","血紅"],["Fe(CN)6^3-","紅"],["Co^2+","紅","#d8324a"],["Ni^2+","綠"],["Cu^2+","天藍"],["Mn^2+","淡紅"],["MnO4^-","紫"],["MnO4^2-","綠","#2b9142"]]},
+ppt:{title:"沉澱物顏色",noun:"沉澱",solid:1,note:"顏色依講義表格。20 種裡有 11 種是白色,先記有顏色的 9 種,其餘就是白色。",
+ cols:{白:["#ffffff"],淡黃:["#fbf0a8"],黃:["#f7cf1d"],磚紅:["#a83a22",1],黑:["#1d1a20",1],淡藍:["#9fd3f0"]},
+ data:[["AgCl","白"],["AgBr","淡黃"],["AgI","黃"],["Ag2CrO4","磚紅"],["Ag2S","黑"],["BaSO4","白"],["BaSO3","白"],["BaCO3","白"],["BaCrO4","黃"],["BaC2O4","白"],["CaCO3","白"],["CaSO4","白"],["CuS","黑"],["Cu(OH)2","淡藍"],["CaC2O4","白"],["Hg2Cl2","白"],["PbI2","黃"],["PbCrO4","黃"],["PbCl2","白"],["PbSO4","白"]]}
+};
+for(const k in SETS){const t=SETS[k];t.D=t.data.map(([f,c,h],i)=>({i,f:F(f),c,h:h||t.cols[c][0],l:t.cols[c][1]}))}
+let set="ion",D=SETS.ion.D;
+const T=()=>SETS[set],C=()=>Object.keys(T().cols),hex=c=>T().cols[c][0];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={set:"ion",mode:"mix",time:60,on:false,pts:0,run:0,top:0,ok:0,n:0,left:60,miss:{},last:-1,q:null},best={},end=0,lock=false,tick=0;
+try{best=JSON.parse(localStorage.getItem("ion-best"))||{};const s=JSON.parse(localStorage.getItem("ion-set"));if(s){S.mode=s.mode;S.time=s.time}}catch(e){}
+const kind={mix:"混合",ion:"看化學式",col:"看顏色"},label={};
+for(const k in SETS)for(const m in kind)label[k==="ion"?m:k+"-"+m]=(k==="ion"?"離子":SETS[k].noun)+"・"+kind[m];
+const M=()=>set==="ion"?S.mode:set+"-"+S.mode;
+function hud(){
+ $("score").textContent=S.pts+" 分";$("combo").textContent=S.run>1?S.run+" 連擊":"";
+ $("clock").textContent=S.time?Math.ceil(S.left)+" 秒":S.n+" 題";$("fill").style.width=S.time?Math.max(0,S.left/60*100)+"%":"100%";
+ $("best").textContent=best[M()]?kind[S.mode]+"最高 "+best[M()]+" 分":"答對 10 分,連擊再加分";
+ for(const g of ["mode","time"])for(const b of $(g).children)b.setAttribute("aria-pressed",b.dataset.v==S[g]);
+}
+function flask(h,m){const z=T().solid;$("liq").setAttribute("fill",z?"#c3dfec":h);$("sol").setAttribute("fill",h);$("sol").setAttribute("visibility",z&&!m?"visible":"hidden");$("mark").textContent=m||""}
+function say(t,k){$("say").innerHTML=t;$("say").className=k||""}
+function next(){
+ lock=false;
+ const bag=D.filter(d=>d.i!==S.last).map(d=>[d,1/Math.sqrt(D.filter(x=>x.c===d.c).length)*(1+Math.min(3,S.miss[d.i]||0))]);
+ let z=Math.random()*bag.reduce((a,b)=>a+b[1],0),d=bag[0][0];for(const [x,w] of bag){d=x;if((z-=w)<=0)break}
+ const k=S.mode==="mix"?(Math.random()<.5?"ion":"col"):S.mode;
+ S.last=d.i;
+ const o=k==="ion"?shuf([d.c,...shuf(C().filter(c=>c!==d.c)).slice(0,3)]):shuf([d.i,...shuf(D.filter(x=>x.c!==d.c)).slice(0,3).map(x=>x.i)]);
+ S.q={i:d.i,k,o};show();
+}
+function show(){
+ const {i,k,o}=S.q,d=D[i];
+ $("ask").textContent=k==="ion"?`這個${T().noun}是什麼顏色?`:`哪個${T().noun}是這個顏色?`;
+ $("q").innerHTML=k==="ion"?d.f:d.c;
+ k==="ion"?flask("#d9cbe2","?"):flask(d.h);
+ $("opts").innerHTML=o.map((x,n)=>`<button id="o${n}" data-n="${n}">${k==="ion"?`<i style="background:${x===d.c?d.h:hex(x)}"></i>${x}`:`<span>${D[x].f}</span>`}</button>`).join("");
+}
+function pick(n){
+ if(!S.on||lock||!S.q||n>=S.q.o.length)return;lock=true;
+ const {i,k,o}=S.q,d=D[i],good=k==="ion"?d.c:d.i,yes=o[n]===good;S.n++;
+ $("o"+o.indexOf(good)).classList.add("yes");flask(d.h);
+ if(yes){S.ok++;S.run++;S.top=Math.max(S.top,S.run);const p=10+Math.min(10,(S.run-1)*2);S.pts+=p;say("答對 +"+p,"yes")}
+ else{S.run=0;S.miss[i]=(S.miss[i]||0)+1;$("o"+n).classList.add("no");say(d.f+" 是"+d.c+"色","no")}
+ hud();tick=setTimeout(()=>{if(S.on){say("");next()}},yes?350:1300);
+}
+function start(){
+ clearTimeout(tick);Object.assign(S,{on:true,pts:0,run:0,top:0,ok:0,n:0,left:60,miss:{},last:-1});end=Date.now()+60000;
+ $("miss").hidden=$("ref").hidden=$("board").hidden=true;say("");hud();next();
+}
+function idle(t){$("opts").innerHTML=`<button class="go" id="go">${t}</button>`+(S.on&&!S.time?"":"")}
+function stop(){
+ clearTimeout(tick);S.on=false;S.q=null;lock=false;
+ const rec=S.time&&S.pts>(best[M()]||0);
+ if(rec){best[M()]=S.pts;try{localStorage.setItem("ion-best",JSON.stringify(best))}catch(e){}}
+ $("ask").textContent=rec?"新紀錄!":"時間到";if(!S.time)$("ask").textContent="練習結束";
+ $("q").textContent=S.pts+" 分";say(`答對 ${S.ok} / ${S.n} 題,最長 ${S.top} 連擊`);flask(D[S.last]?.h||D[0].h);
+ const m=Object.keys(S.miss);$("miss").hidden=!m.length;
+ $("ml").innerHTML=m.map(i=>`<li>${D[i].f}<span>${D[i].c}色,錯 ${S.miss[i]} 次</span></li>`).join("");
+ $("ref").hidden=$("board").hidden=false;hud();idle("再來一次");quit();
+ if(S.time&&S.pts>0){pend={mode:M(),pts:S.pts,ok:S.ok,n:S.n};submit()}else draw();
+}
+function quit(){$("end").hidden=!S.on}
+const b=document.createElement("button");b.id="end";b.textContent="結束這一局";b.style.cssText="display:block;margin:14px auto 0;background:var(--deep);padding:0 22px";b.onclick=stop;$("stage").after(b);
+$("menu").innerHTML=Object.entries(SETS).map(([k,t])=>`<a href="#${k}" id="go-${k}"><span class="sw">${Object.values(t.cols).map(c=>`<i style="background:${c[0]}"></i>`).join("")}</span><span class="tx"><b>${t.title}</b><span>${t.D.length} 種${t.noun},${Object.keys(t.cols).length} 種顏色</span></span></a>`).join("");
+function open(k){
+ clearTimeout(tick);S.on=false;S.q=null;lock=false;const ok=!!SETS[k];$("home").hidden=ok;$("play").hidden=!ok;if(!ok)return;
+ set=S.set=k;D=T().D;pend=null;note="";Object.assign(S,{pts:0,run:0,n:0,left:60,miss:{},last:-1});
+ $("ttl").textContent=T().title;$("nt").innerHTML=T().note;$("miss").hidden=true;$("ref").hidden=$("board").hidden=false;
+ $("ask").textContent="看到化學式,選出顏色";$("q").innerHTML=D[1].f;say(`${D.length} 種${T().noun},越快越好`);flask(D[1].h);
+ $("grid").innerHTML=D.map(d=>`<div style="background:${d.h};color:${d.l?"#fff":"#2b0d3d"}"><b>${d.f}</b>${d.c}</div>`).join("");
+ idle("開始");hud();draw();quit();scrollTo(0,0);
+}
+addEventListener("hashchange",()=>open(location.hash.slice(1)));
+$("opts").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.id==="go"){start();quit()}else pick(+t.dataset.n)});
+for(const g of ["mode","time"])$(g).addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ S[g]=g==="time"?+t.dataset.v:t.dataset.v;try{localStorage.setItem("ion-set",JSON.stringify({mode:S.mode,time:S.time}))}catch(e){}
+ if(S.on)start();else{S.left=60;hud();draw()}});
+addEventListener("keydown",e=>{if(/^[1-4]$/.test(e.key))pick(e.key-1)});
+setInterval(()=>{if(S.on&&S.time){S.left=(end-Date.now())/1000;S.left<=0?(S.left=0,stop()):hud()}},200);
+let pend=null,mine={},cloud={},live=false,busy=false,note="";
+const DB="https://ion-game-5992c-default-rtdb.asia-southeast1.firebasedatabase.app";
+try{mine=JSON.parse(localStorage.getItem("ion-board"))||{};$("name").value=localStorage.getItem("ion-name")||""}catch(e){}
+const keep=()=>{try{localStorage.setItem("ion-board",JSON.stringify(mine))}catch(e){}};
+const nm=()=>$("name").value.trim().slice(0,12);
+const id=(m,n)=>{let h=5381;for(const c of n)h=(h*33^c.codePointAt(0))>>>0;return m+"-"+h.toString(36)};
+const num=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+const good=r=>r&&label[r.mode]&&typeof r.name==="string"&&r.name.trim()&&r.name.length<=12&&num(r.pts,1,9999)&&num(r.n,1,999)&&num(r.ok,0,r.n);
+function draw(){
+ const all={};for(const o of [cloud,mine])for(const k in o)if((o===cloud||!live||o[k].wait)&&good(o[k])&&o[k].mode===M()&&(!all[k]||o[k].pts>all[k].pts))all[k]=o[k];
+ const L=Object.values(all).sort((a,b)=>b.pts-a.pts||b.ok/b.n-a.ok/a.n).slice(0,20);
+ $("bt").textContent="排行榜:"+label[M()];
+ $("bs").textContent=note||(live?"限時 60 秒的成績,同名只留最高分":"連線中,先顯示這台裝置上的成績");
+ $("bl").replaceChildren(...(L.length?L.map((r,i)=>{const li=document.createElement("li");if(r.name===nm())li.className="me";
+  for(const [t,x] of [["b",i+1],["strong",r.name],["span",`答對 ${r.ok}/${r.n}`],["b",r.pts+" 分"]]){const e=document.createElement(t);e.textContent=x;li.append(e)}return li}):[Object.assign(document.createElement("li"),{className:"none",textContent:"還沒有人上榜。填好名字,玩一局限時 60 秒就會出現在這裡。"})]));
+
+}
+function put(r){const k=id(r.mode,r.name);if(!mine[k]||r.pts>mine[k].pts){mine[k]={...r,wait:1};keep()}note="";draw();sync()}
+function submit(){if(!pend)return;const name=nm();if(!name){note="填上名字,這次的 "+pend.pts+" 分就會上榜";draw();return}const r={...pend,name};pend=null;put(r)}
+async function sync(){
+ if(!live||busy)return;busy=true;
+ for(const k in mine){const r=mine[k];if(!r.wait)continue;let done=good(cloud[k])&&cloud[k].pts>=r.pts;
+  if(!done)try{const a=await fetch(DB+"/scores/"+k+".json",{method:"PUT",body:JSON.stringify({name:r.name,mode:r.mode,pts:r.pts,ok:r.ok,n:r.n})});
+   if(a.ok){done=true;cloud[k]={...r}}else if(a.status===401||a.status===400){done=true;note="這次的分數沒有通過排行榜檢查"}}
+  catch(e){note="網路不穩,成績先留在這台裝置,連上後會自動補傳"}
+  if(done&&mine[k]===r){mine[k]={...r};delete mine[k].wait;keep()}}
+ busy=false;if(!S.on)draw();
+}
+$("name").addEventListener("input",()=>{try{localStorage.setItem("ion-name",nm())}catch(e){}});
+$("name").addEventListener("change",()=>{if(!S.on){pend?submit():draw()}});
+const es=new EventSource(DB+"/scores.json");
+const got=(path,data,merge)=>{const p=path.split("/").filter(Boolean);
+ if(!p.length)cloud=merge?{...cloud,...data}:data||{};
+ else if(p.length===1){if(data===null)delete cloud[p[0]];else cloud[p[0]]=merge?{...cloud[p[0]],...data}:data}
+ else if(cloud[p[0]])cloud[p[0]]={...cloud[p[0]],[p[1]]:data};
+ live=true;if(!S.on)draw();sync()};
+for(const t of ["put","patch"])es.addEventListener(t,e=>{const m=JSON.parse(e.data);got(m.path,m.data,t==="patch")});
+es.addEventListener("cancel",()=>{es.close();live=false;note="排行榜的資料庫規則還沒設定好";if(!S.on)draw()});
+es.onerror=()=>{live=false;if(!S.on)draw()};
+const boot=s=>{if(s&&s.on&&s.q&&SETS[s.set]){open(s.set);S=s;end=Date.now()+S.left*1000;$("miss").hidden=$("ref").hidden=$("board").hidden=true;show();hud();quit()}else open(location.hash.slice(1))};
+boot();
+}</script></body></html>
