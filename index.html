@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>快打化學顏色</title>
+<title>快打化學</title>
 <style>
 :root{--bg:#34104a;--deep:#260a38;--ink:#fbf5ff;--dim:#d3bce2;--pane:#f3eaf8;--dark:#2b0d3d;--hot:#ff8a1f}
 *{box-sizing:border-box;min-width:0}
@@ -35,7 +35,7 @@ header p{margin:0;color:var(--dim);font-size:15px}
 .menu .tx span{font-weight:400;color:#5b3a6e;font-size:15px}
 #back{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);margin:-8px 0 0;text-underline-offset:4px}
 </style>
-<section id="home"><h1>快打化學顏色</h1><p>選一個題庫開始</p><nav class="menu" id="menu"></nav></section>
+<section id="home"><h1>快打化學</h1><p>選一個題庫,60 秒內答對越多越好</p><nav class="menu" id="menu"></nav></section>
 <div id="play" hidden><a id="back" href="#menu">回選單</a>
 <header><h1 id="ttl"></h1><p id="best"></p></header>
 <div class="set">
@@ -71,9 +71,12 @@ input:focus-visible{outline:3px solid var(--hot);outline-offset:1px}input::place
 <div class="scene">
 <svg viewBox="0 0 200 222" aria-hidden="true">
 <defs><clipPath id="c"><path d="M80 24V84L28 184Q18 206 42 206H158Q182 206 172 184L120 84V24Z"/></clipPath></defs>
-<ellipse cx="104" cy="209" rx="84" ry="8" fill="#cdb6da"/>
+<ellipse cx="104" cy="209" rx="84" ry="8" fill="#cdb6da"/><g id="fk">
 <g clip-path="url(#c)"><rect width="200" height="222" fill="#fff"/><rect id="liq" y="122" width="200" height="100" fill="#42a5e8"/><ellipse cx="100" cy="122" rx="60" ry="7" fill="#fff" opacity=".38"/><path id="sol" d="M0 222V172Q18 160 38 166T72 160T104 164T138 158T170 167T200 164V222Z" stroke="#5b3a6e" stroke-width="2" visibility="hidden"/><path d="M120 84L172 184Q182 206 158 206H138Q156 200 146 180L108 100V24H120Z" fill="#2b0d3d" opacity=".13"/><path d="M76 116L48 172" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/></g>
 <path d="M80 24V84L28 184Q18 206 42 206H158Q182 206 172 184L120 84V24" fill="none" stroke="#5b3a6e" stroke-width="4"/><rect x="72" y="14" width="56" height="12" rx="6" fill="#fff" stroke="#5b3a6e" stroke-width="4"/>
+</g>
+<g id="fl"><path d="M100 14C108 44 142 66 142 104C142 132 122 148 100 148S58 132 58 104C58 78 82 62 100 14Z" id="fo"/><path d="M100 74C105 92 122 102 122 122C122 138 112 148 100 148S78 138 78 122C78 106 94 98 100 74Z" fill="#fff" opacity=".45"/><path d="M84 146H116V196H84Z" fill="#8d94a3"/><path d="M104 146H116V196H104Z" fill="#6b7180"/><rect x="78" y="170" width="44" height="10" rx="3" fill="#5a6070"/><path d="M52 210Q54 194 74 194H126Q146 194 148 210Z" fill="#5a6070"/></g>
+<g id="ba"><circle cx="100" cy="116" r="78" id="bo"/><path d="M46 60A78 78 0 1 0 172 146A84 84 0 0 1 46 60Z" fill="#2b0d3d" opacity=".12"/><ellipse cx="74" cy="76" rx="20" ry="12" transform="rotate(-35 74 76)" fill="#fff" opacity=".6"/></g>
 <text id="mark" x="100" y="180" text-anchor="middle" font-size="46" font-weight="900" fill="#5b3a6e"></text>
 </svg>
 <div><p id="ask"></p><p id="q"></p><p id="say" aria-live="polite"></p></div>
@@ -105,29 +108,40 @@ const $=i=>document.getElementById(i);
 /* 新增題庫:在 SETS 加一組 {title, noun, solid, note, cols:{顏色:[色碼, 深色底?]}, data:[[化學式, 顏色, 自訂色碼?]]} */
 const F=t=>t.replace(/\^([0-9]*[+-])/g,(_,x)=>"<sup>"+x.replace("-","−")+"</sup>").replace(/([A-Za-z)])([0-9]+)/g,"$1<sub>$2</sub>");
 const SETS={
-ion:{title:"離子顏色",noun:"離子",solid:0,note:F("顏色依講義表格。Fe(CN)6^3- 講義寫紅色,是指濃溶液或固體(赤血鹽);稀溶液看起來偏黃。"),
- cols:{藍綠:["#1f8f8c",1],黃:["#f7d51d"],橙:["#f5791f"],血紅:["#8c0d18",1],紅:["#d3291f",1],綠:["#2fa84f"],天藍:["#42a5e8"],淡紅:["#f6b3c0"],紫:["#7d1a94",1]},
- data:[["Cr^3+","藍綠"],["CrO4^2-","黃"],["Cr2O7^2-","橙"],["Fe^3+","黃","#e9b92f"],["FeSCN^2+","血紅"],["Fe(CN)6^3-","紅"],["Co^2+","紅","#d8324a"],["Ni^2+","綠"],["Cu^2+","天藍"],["Mn^2+","淡紅"],["MnO4^-","紫"],["MnO4^2-","綠","#2b9142"]]},
-ppt:{title:"沉澱物顏色",noun:"沉澱",solid:1,note:"顏色依講義表格。20 種裡有 11 種是白色,先記有顏色的 9 種,其餘就是白色。",
- cols:{白:["#ffffff"],淡黃:["#fbf0a8"],黃:["#f7cf1d"],磚紅:["#a83a22",1],黑:["#1d1a20",1],淡藍:["#9fd3f0"]},
- data:[["AgCl","白"],["AgBr","淡黃"],["AgI","黃"],["Ag2CrO4","磚紅"],["Ag2S","黑"],["BaSO4","白"],["BaSO3","白"],["BaCO3","白"],["BaCrO4","黃"],["BaC2O4","白"],["CaCO3","白"],["CaSO4","白"],["CuS","黑"],["Cu(OH)2","淡藍"],["CaC2O4","白"],["Hg2Cl2","白"],["PbI2","黃"],["PbCrO4","黃"],["PbCl2","白"],["PbSO4","白"]]}
+ion:{title:"離子顏色",noun:"離子",pic:"fk",solid:0,note:F("講義和課本寫法不同時,以講義為準,課本寫法列在括號裡,兩種不會同時出現在選項中。Fe(CN)6^3- 的紅色是指濃溶液或固體,稀溶液偏黃。X^- 是鹵素離子。"),
+ cols:{藍綠:["#1f8f8c",1],黃:["#f7d51d"],淡黃:["#fbf0a8"],橙:["#f5791f"],血紅:["#8c0d18",1],紅:["#d3291f",1],淡紅:["#f6b3c0"],綠:["#2fa84f"],天藍:["#42a5e8"],藍:["#1f5fd0",1],深藍:["#14246e",1],紫:["#7d1a94",1],無色:["#edf5f9"]},
+ data:[["Cr^2+","藍"],["Cr^3+","藍綠",,["綠"]],["CrO4^2-","黃"],["Cr2O7^2-","橙"],["Mn^2+","淡紅"],["MnO4^-","紫"],["MnO4^2-","綠","#2b9142"],["Fe^2+","綠","#8fcf9a"],["Fe^3+","黃","#e0a52a",["黃褐","淡黃"]],["FeSCN^2+","血紅"],["Fe(CN)6^3-","紅"],["Fe(CN)6^4-","淡黃"],["Fe(C2O4)3^3-","綠","#5fbf3f"],["Co^2+","紅","#e2586f",["粉紅","淡紅"]],["CoCl4^2-","藍"],["Co(SCN)4^2-","藍"],["Ni^2+","綠"],["Cu^2+","天藍",,["藍"]],["Cu(NH3)4^2+","深藍"],["Zn^2+","無色"],["Ag^+","無色"],["Ag(NH3)2^+","無色"],["Hg^2+","無色"],["X^-","無色"]]},
+ppt:{title:"沉澱物顏色",noun:"沉澱",pic:"fk",solid:1,note:"氯化物、硫酸鹽、碳酸鹽、磷酸鹽、草酸鹽多為白色,鉻酸鹽和碘化物多為黃色,硫化物多為黑色,先記例外。",
+ cols:{白:["#ffffff"],淡黃:["#fbf0a8"],黃:["#f7cf1d"],磚紅:["#a83a22",1],紅:["#e0452b",1],粉紅:["#f4a3b8"],棕褐:["#7a4320",1],白綠:["#d5ecd0"],綠:["#3fa65a"],淡藍:["#9fd3f0"],黑:["#1d1a20",1]},
+ data:[["AgCl","白"],["AgBr","淡黃"],["AgI","黃"],["Ag2CrO4","磚紅",,["紅"]],["Ag2S","黑"],["BaSO4","白"],["BaSO3","白"],["BaCO3","白"],["BaCrO4","黃"],["BaC2O4","白"],["CaCO3","白"],["CaSO4","白"],["CaC2O4","白"],["Hg2Cl2","白"],["PbCl2","白"],["PbSO4","白"],["PbI2","黃"],["PbCrO4","黃"],["CuS","黑"],["ZnS","白"],["CdS","黃"],["As2S3","黃"],["Sb2S3","紅",,["磚紅"]],["MnS","粉紅"],["Cu(OH)2","淡藍",,["藍"]],["Fe(OH)3","棕褐"],["Fe(OH)2","白綠"],["Cr(OH)3","綠"],["Ni(OH)2","綠"],["Co(OH)2","粉紅"]]},
+flame:{title:"離子焰色",noun:"離子",pic:"fl",note:F("三種紅最容易混:Li^+ 鮮紅、Ca^2+ 橙紅、Sr^2+ 深紅。Be^2+、Mg^2+ 沒有焰色。"),
+ cols:{鮮紅:["#ee1c25",1],橙紅:["#f2592a"],深紅:["#a30f22",1],黃:["#fbc916"],黃綠:["#a9d62f"],藍:["#2f6be0",1],紫:["#9a5bd0",1],紫紅:["#c02c86",1],無焰色:["#e3e6ea"]},
+ data:[["Li^+","鮮紅"],["Na^+","黃"],["K^+","紫"],["Rb^+","紫紅"],["Cs^+","藍"],["Be^2+","無焰色"],["Mg^2+","無焰色"],["Ca^2+","橙紅"],["Sr^2+","深紅"],["Ba^2+","黃綠"]]},
+anion:{title:"陰離子名稱",noun:"陰離子",pic:"ba",names:1,note:"氧由多到少:過、(正)、亞、次。多一個 H 就叫「氫根」,負電荷少 1。",
+ data:[["ClO4^-","過氯酸根","l"],["ClO3^-","氯酸根","l"],["ClO2^-","亞氯酸根","l"],["ClO^-","次氯酸根","l"],["NO3^-","硝酸根","n"],["NO2^-","亞硝酸根","n"],["HSO4^-","硫酸氫根","s"],["HSO3^-","亞硫酸氫根","s"],["HS^-","硫氫根","s"],["HCO3^-","碳酸氫根","c"],["HC2O4^-","草酸氫根","c"],["CH3COO^-","醋酸根","c"],["MnO4^-","過錳酸根","m"],["H2PO4^-","磷酸二氫根","p"],["H2PO3^-","亞磷酸氫根","p"],["H2PO2^-","次磷酸根","p"],["CN^-","氰根","k"],["OCN^-","氰酸根","k"],["SCN^-","硫氰根","k"],["S^2-","硫離子","s"],["O^2-","氧離子","n"],["SO4^2-","硫酸根","s"],["SO3^2-","亞硫酸根","s"],["MnO4^2-","錳酸根","m"],["Cr2O7^2-","二鉻酸根","m"],["CrO4^2-","鉻酸根","m"],["CO3^2-","碳酸根","c"],["C2O4^2-","草酸根","c"],["HPO4^2-","磷酸氫根","p"],["HPO3^2-","亞磷酸根","p"],["PO4^3-","磷酸根","p"],["Fe(CN)6^3-","鐵氰酸根","k"],["Fe(CN)6^4-","亞鐵氰酸根","k"]]}
 };
-for(const k in SETS){const t=SETS[k];t.D=t.data.map(([f,c,h],i)=>({i,f:F(f),c,h:h||t.cols[c][0],l:t.cols[c][1]}))}
+const CH=["","#9fd3f0","#fbd08a","#f3a9b9","#cdaae6"];
+for(const k in SETS){const t=SETS[k];t.D=t.data.map(([f,c,h,a],i)=>{
+ if(t.names){const q=+(/\^(\d)/.exec(f)||[0,1])[1];return {i,f:F(f),c,q,h:CH[q],g:h,a:[]}}
+ return {i,f:F(f),c,h:h||t.cols[c][0],l:t.cols[c][1],a:a||[]}})}
 let set="ion",D=SETS.ion.D;
 const T=()=>SETS[set],C=()=>Object.keys(T().cols),hex=c=>T().cols[c][0];
+const near=(d,L)=>{const A=shuf(L);if(!T().names)return A;const m=A.filter(x=>x.g===d.g).slice(0,2);return shuf([...m,...A.filter(x=>!m.includes(x)).slice(0,3-m.length)])};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let S={set:"ion",mode:"mix",time:60,on:false,pts:0,run:0,top:0,ok:0,n:0,left:60,miss:{},last:-1,q:null},best={},end=0,lock=false,tick=0;
 try{best=JSON.parse(localStorage.getItem("ion-best"))||{};const s=JSON.parse(localStorage.getItem("ion-set"));if(s){S.mode=s.mode;S.time=s.time}}catch(e){}
 const kind={mix:"混合",ion:"看化學式",col:"看顏色"},label={};
-for(const k in SETS)for(const m in kind)label[k==="ion"?m:k+"-"+m]=(k==="ion"?"離子":SETS[k].noun)+"・"+kind[m];
+for(const k in SETS)for(const m in kind)label[k==="ion"?m:k+"-"+m]=(k==="ion"?"離子":SETS[k].noun)+"・"+(SETS[k].names&&m==="col"?"看名稱":kind[m]);
 const M=()=>set==="ion"?S.mode:set+"-"+S.mode;
 function hud(){
  $("score").textContent=S.pts+" 分";$("combo").textContent=S.run>1?S.run+" 連擊":"";
  $("clock").textContent=S.time?Math.ceil(S.left)+" 秒":S.n+" 題";$("fill").style.width=S.time?Math.max(0,S.left/60*100)+"%":"100%";
- $("best").textContent=best[M()]?kind[S.mode]+"最高 "+best[M()]+" 分":"答對 10 分,連擊再加分";
+ $("best").textContent=best[M()]?(T().names&&S.mode==="col"?"看名稱":kind[S.mode])+"最高 "+best[M()]+" 分":"答對 10 分,連擊再加分";
  for(const g of ["mode","time"])for(const b of $(g).children)b.setAttribute("aria-pressed",b.dataset.v==S[g]);
 }
-function flask(h,m){const z=T().solid;$("liq").setAttribute("fill",z?"#c3dfec":h);$("sol").setAttribute("fill",h);$("sol").setAttribute("visibility",z&&!m?"visible":"hidden");$("mark").textContent=m||""}
+function flask(h,m,q){const t=T(),z=t.solid;for(const g of ["fk","fl","ba"])$(g).style.display=g===t.pic?"":"none";
+ $("liq").setAttribute("fill",z?"#c3dfec":h);$("sol").setAttribute("fill",h);$("sol").setAttribute("visibility",z&&!m?"visible":"hidden");$("fo").setAttribute("fill",h);$("bo").setAttribute("fill",h);
+ $("mark").setAttribute("y",t.pic==="fk"?180:t.pic==="fl"?130:134);$("mark").textContent=m||(t.names&&q?(q>1?q:"")+"−":"")}
 function say(t,k){$("say").innerHTML=t;$("say").className=k||""}
 function next(){
  lock=false;
@@ -135,22 +149,23 @@ function next(){
  let z=Math.random()*bag.reduce((a,b)=>a+b[1],0),d=bag[0][0];for(const [x,w] of bag){d=x;if((z-=w)<=0)break}
  const k=S.mode==="mix"?(Math.random()<.5?"ion":"col"):S.mode;
  S.last=d.i;
- const o=k==="ion"?shuf([d.c,...shuf(C().filter(c=>c!==d.c)).slice(0,3)]):shuf([d.i,...shuf(D.filter(x=>x.c!==d.c)).slice(0,3).map(x=>x.i)]);
+ const o=k==="ion"?shuf([d.c,...(T().names?near(d,D.filter(x=>x!==d)).map(x=>x.c):shuf(C().filter(c=>c!==d.c&&!d.a.includes(c))).slice(0,3))]):shuf([d.i,...near(d,D.filter(x=>x.c!==d.c&&!x.a.includes(d.c))).slice(0,3).map(x=>x.i)]);
  S.q={i:d.i,k,o};show();
 }
+function big(h){const q=$("q");q.innerHTML=h;const n=q.textContent.length;q.style.fontSize=n>(/[A-Z]/.test(h)?6:3)?"clamp(25px,7.2vw,46px)":""}
 function show(){
  const {i,k,o}=S.q,d=D[i];
- $("ask").textContent=k==="ion"?`這個${T().noun}是什麼顏色?`:`哪個${T().noun}是這個顏色?`;
- $("q").innerHTML=k==="ion"?d.f:d.c;
- k==="ion"?flask("#d9cbe2","?"):flask(d.h);
- $("opts").innerHTML=o.map((x,n)=>`<button id="o${n}" data-n="${n}">${k==="ion"?`<i style="background:${x===d.c?d.h:hex(x)}"></i>${x}`:`<span>${D[x].f}</span>`}</button>`).join("");
+ $("ask").textContent=T().names?(k==="ion"?"這個陰離子叫什麼?":"它的化學式是哪個?"):k==="ion"?`這個${T().noun}是什麼顏色?`:`哪個${T().noun}是這個顏色?`;
+ big(k==="ion"?d.f:d.c);
+ if(T().names)k==="ion"?flask(d.h,"",d.q):flask("#d9cbe2","?");else k==="ion"?flask("#d9cbe2","?"):flask(d.h);
+ $("opts").innerHTML=o.map((x,n)=>`<button id="o${n}" data-n="${n}">${k==="ion"?(T().names?x:`<i style="background:${hex(x)}"></i>${x}`):`<span>${D[x].f}</span>`}</button>`).join("");
 }
 function pick(n){
  if(!S.on||lock||!S.q||n>=S.q.o.length)return;lock=true;
  const {i,k,o}=S.q,d=D[i],good=k==="ion"?d.c:d.i,yes=o[n]===good;S.n++;
- $("o"+o.indexOf(good)).classList.add("yes");flask(d.h);
+ $("o"+o.indexOf(good)).classList.add("yes");flask(d.h,"",d.q);
  if(yes){S.ok++;S.run++;S.top=Math.max(S.top,S.run);const p=10+Math.min(10,(S.run-1)*2);S.pts+=p;say("答對 +"+p,"yes")}
- else{S.run=0;S.miss[i]=(S.miss[i]||0)+1;$("o"+n).classList.add("no");say(d.f+" 是"+d.c+"色","no")}
+ else{S.run=0;S.miss[i]=(S.miss[i]||0)+1;$("o"+n).classList.add("no");say(d.f+" 是"+d.c+(T().names||/色$/.test(d.c)?"":"色"),"no")}
  hud();tick=setTimeout(()=>{if(S.on){say("");next()}},yes?350:1300);
 }
 function start(){
@@ -163,21 +178,22 @@ function stop(){
  const rec=S.time&&S.pts>(best[M()]||0);
  if(rec){best[M()]=S.pts;try{localStorage.setItem("ion-best",JSON.stringify(best))}catch(e){}}
  $("ask").textContent=rec?"新紀錄!":"時間到";if(!S.time)$("ask").textContent="練習結束";
- $("q").textContent=S.pts+" 分";say(`答對 ${S.ok} / ${S.n} 題,最長 ${S.top} 連擊`);flask(D[S.last]?.h||D[0].h);
+ big(S.pts+" 分");say(`答對 ${S.ok} / ${S.n} 題,最長 ${S.top} 連擊`);{const d=D[S.last]||D[0];flask(d.h,"",d.q)}
  const m=Object.keys(S.miss);$("miss").hidden=!m.length;
- $("ml").innerHTML=m.map(i=>`<li>${D[i].f}<span>${D[i].c}色,錯 ${S.miss[i]} 次</span></li>`).join("");
+ $("ml").innerHTML=m.map(i=>`<li>${D[i].f}<span>${D[i].c}${T().names||/色$/.test(D[i].c)?"":"色"},錯 ${S.miss[i]} 次</span></li>`).join("");
  $("ref").hidden=$("board").hidden=false;hud();idle("再來一次");quit();
  if(S.time&&S.pts>0){pend={mode:M(),pts:S.pts,ok:S.ok,n:S.n};submit()}else draw();
 }
 function quit(){$("end").hidden=!S.on}
 const b=document.createElement("button");b.id="end";b.textContent="結束這一局";b.style.cssText="display:block;margin:14px auto 0;background:var(--deep);padding:0 22px";b.onclick=stop;$("stage").after(b);
-$("menu").innerHTML=Object.entries(SETS).map(([k,t])=>`<a href="#${k}" id="go-${k}"><span class="sw">${Object.values(t.cols).map(c=>`<i style="background:${c[0]}"></i>`).join("")}</span><span class="tx"><b>${t.title}</b><span>${t.D.length} 種${t.noun},${Object.keys(t.cols).length} 種顏色</span></span></a>`).join("");
+$("menu").innerHTML=Object.entries(SETS).map(([k,t])=>`<a href="#${k}" id="go-${k}"><span class="sw">${(t.names?CH.slice(1):Object.values(t.cols).map(c=>c[0])).map(c=>`<i style="background:${c}"></i>`).join("")}</span><span class="tx"><b>${t.title}</b><span>${t.D.length} 種${t.noun},${t.names?"名稱配化學式":Object.keys(t.cols).length+" 種顏色"}</span></span></a>`).join("");
+const BK={[F("Cr^3+")]:"綠",[F("Fe^3+")]:"黃褐",[F("Co^2+")]:"粉紅",[F("Cu^2+")]:"藍",[F("Cu(OH)2")]:"藍"};
 function open(k){
  clearTimeout(tick);S.on=false;S.q=null;lock=false;const ok=!!SETS[k];$("home").hidden=ok;$("play").hidden=!ok;if(!ok)return;
  set=S.set=k;D=T().D;pend=null;note="";Object.assign(S,{pts:0,run:0,n:0,left:60,miss:{},last:-1});
  $("ttl").textContent=T().title;$("nt").innerHTML=T().note;$("miss").hidden=true;$("ref").hidden=$("board").hidden=false;
- $("ask").textContent="看到化學式,選出顏色";$("q").innerHTML=D[1].f;say(`${D.length} 種${T().noun},越快越好`);flask(D[1].h);
- $("grid").innerHTML=D.map(d=>`<div style="background:${d.h};color:${d.l?"#fff":"#2b0d3d"}"><b>${d.f}</b>${d.c}</div>`).join("");
+ $("ask").textContent=T().names?"看到化學式,選出名稱":"看到化學式,選出顏色";$("m2").textContent=T().names?"看名稱":"看顏色";document.querySelector("#ref h2").textContent=T().names?"名稱對照表":"顏色對照表";big(D[1].f);say(`${D.length} 種${T().noun},越快越好`);flask(D[1].h,"",D[1].q);
+ $("grid").innerHTML=D.map(d=>`<div style="background:${d.h};color:${d.l?"#fff":"#2b0d3d"}"><b>${d.f}</b>${d.c}${d.a.length&&BK[d.f]?`(課本:${BK[d.f]})`:""}</div>`).join("");
  idle("開始");hud();draw();quit();scrollTo(0,0);
 }
 addEventListener("hashchange",()=>open(location.hash.slice(1)));
